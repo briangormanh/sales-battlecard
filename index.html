@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Battlecard: AI Search | Sixth City Marketing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 17px;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background: var(--light);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+
+        :root {
+            --brand: #EC4E36;
+            --brand-15: rgba(236, 78, 54, 0.15);
+            --brand-10: rgba(236, 78, 54, 0.10);
+            --brand-06: rgba(236, 78, 54, 0.06);
+            --dark: #12151C;
+            --dark-card: #1A1E28;
+            --dark-border: #2A2E3A;
+            --dark-hover: #222735;
+            --light: #FAF9F7;
+            --light-card: #F0EDE8;
+            --white: #FFFFFF;
+            --text-primary: #12151C;
+            --text-secondary: #5A6070;
+            --text-light: #E8E6E1;
+            --text-muted-light: #7A8194;
+            --border-light: #DDD9D2;
+            --serif: 'Instrument Serif', Georgia, serif;
+            --sans: 'DM Sans', system-ui, sans-serif;
+        }
+
+        .container { max-width: 880px; margin: 0 auto; padding: 0 2rem; }
+
+        /* ============================
+           SECTION THEMES
+           ============================ */
+        .dark-section { background: var(--dark); color: var(--text-light); }
+        .light-section { background: var(--light); color: var(--text-primary); }
+
+        /* ============================
+           NAV
+           ============================ */
+        .nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 0 2rem;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(18, 21, 28, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .nav-logo {
+            font-family: var(--sans);
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            color: var(--white);
+            text-decoration: none;
+        }
+        .nav-tag {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--brand);
+            padding: 0.25rem 0.75rem;
+            border: 1px solid rgba(236, 78, 54, 0.3);
+            border-radius: 100px;
+        }
+
+        /* ============================
+           HERO
+           ============================ */
+        .hero {
+            padding: 120px 0 4rem;
+            background: var(--dark);
+        }
+        .hero-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--brand);
+            margin-bottom: 1rem;
+        }
+        .hero-title {
+            font-family: var(--serif);
+            font-size: clamp(2.25rem, 5vw, 3.5rem);
+            line-height: 1.1;
+            color: var(--white);
+            margin-bottom: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+        .hero-title em { font-style: italic; color: var(--brand); }
+        .hero-sub {
+            font-size: 1.1rem;
+            line-height: 1.65;
+            color: var(--text-muted-light);
+            max-width: 600px;
+        }
+
+        /* ============================
+           JUMP NAV
+           ============================ */
+        .jump-nav {
+            padding: 1.25rem 0;
+            position: sticky;
+            top: 56px;
+            background: rgba(18, 21, 28, 0.95);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 50;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .jump-nav .container {
+            display: flex;
+            gap: 2rem;
+            overflow-x: auto;
+        }
+        .jump-link {
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted-light);
+            text-decoration: none;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+        .jump-link:hover { color: var(--brand); }
+
+        /* ============================
+           SECTIONS
+           ============================ */
+        .bc-section {
+            padding: 4rem 0;
+        }
+        .bc-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--brand);
+            opacity: 0.7;
+            margin-bottom: 1rem;
+        }
+        .bc-heading {
+            font-family: var(--serif);
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        .dark-section .bc-heading { color: var(--white); }
+        .light-section .bc-heading { color: var(--text-primary); }
+        .bc-intro {
+            font-size: 0.95rem;
+            line-height: 1.65;
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+        .dark-section .bc-intro { color: var(--text-muted-light); }
+        .light-section .bc-intro { color: var(--text-secondary); }
+
+        /* ============================
+           STATS
+           ============================ */
+        .stat-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .stat-card {
+            padding: 1.5rem;
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-big {
+            font-family: var(--serif);
+            font-size: 2.5rem;
+            color: var(--brand);
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+        }
+        .stat-line {
+            font-size: 0.85rem;
+            color: var(--text-muted-light);
+            line-height: 1.5;
+        }
+        @media (max-width: 768px) {
+            .stat-strip { grid-template-columns: 1fr; }
+        }
+
+        /* ============================
+           PITCH / SCRIPT BLOCKS
+           ============================ */
+        .pitch-block {
+            padding: 2rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+        }
+        .dark-section .pitch-block {
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+        }
+        .light-section .pitch-block {
+            background: var(--white);
+            border: 1px solid var(--border-light);
+        }
+        .pitch-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--brand);
+            margin-bottom: 0.75rem;
+        }
+        .pitch-text {
+            font-size: 1rem;
+            line-height: 1.75;
+        }
+        .dark-section .pitch-text { color: var(--text-light); }
+        .light-section .pitch-text { color: var(--text-primary); }
+        .dark-section .pitch-text strong { color: var(--white); }
+        .light-section .pitch-text strong { color: var(--text-primary); }
+        .pitch-divider {
+            height: 1px;
+            margin-bottom: 1.25rem;
+        }
+        .dark-section .pitch-divider { background: var(--dark-border); }
+        .light-section .pitch-divider { background: var(--border-light); }
+        .pitch-context {
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+        }
+        .dark-section .pitch-context { color: var(--text-muted-light); }
+        .light-section .pitch-context { color: var(--text-secondary); }
+        .dark-section .pitch-context strong { color: var(--text-light); }
+        .light-section .pitch-context strong { color: var(--text-primary); }
+
+        /* ============================
+           OBJECTION SCRIPTS
+           ============================ */
+        .script-card {
+            margin-top: 1.5rem;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .dark-section .script-card { border: 1px solid var(--dark-border); }
+        .light-section .script-card { border: 1px solid var(--border-light); }
+
+        .script-they {
+            padding: 1.25rem 1.75rem;
+        }
+        .dark-section .script-they {
+            background: var(--dark-hover);
+            border-bottom: 1px solid var(--dark-border);
+        }
+        .light-section .script-they {
+            background: var(--light-card);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .script-tag {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+        .dark-section .script-they .script-tag { color: var(--text-muted-light); }
+        .light-section .script-they .script-tag { color: var(--text-secondary); }
+        .script-they-text {
+            font-size: 0.95rem;
+            font-style: italic;
+            line-height: 1.6;
+        }
+        .dark-section .script-they-text { color: var(--text-light); }
+        .light-section .script-they-text { color: var(--text-primary); }
+
+        .script-you {
+            padding: 1.25rem 1.75rem;
+        }
+        .dark-section .script-you { background: var(--dark-card); }
+        .light-section .script-you { background: var(--white); }
+        .script-you .script-tag { color: var(--brand); }
+        .script-you-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .dark-section .script-you-text { color: var(--text-light); }
+        .light-section .script-you-text { color: var(--text-primary); }
+        .dark-section .script-you-text strong { color: var(--white); }
+        .light-section .script-you-text strong { color: var(--text-primary); font-weight: 700; }
+        .script-you-text .key-phrase {
+            color: var(--brand);
+            font-weight: 600;
+        }
+
+        /* ============================
+           DONT LIST
+           ============================ */
+        .dont-grid {
+            margin-top: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        .dont-card {
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 3px solid var(--brand);
+        }
+        .dark-section .dont-card {
+            background: var(--dark-card);
+            border-right: 1px solid var(--dark-border);
+            border-top: 1px solid var(--dark-border);
+            border-bottom: 1px solid var(--dark-border);
+        }
+        .light-section .dont-card {
+            background: var(--white);
+            border-right: 1px solid var(--border-light);
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .dont-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 0.35rem;
+        }
+        .dark-section .dont-title { color: var(--white); }
+        .light-section .dont-title { color: var(--text-primary); }
+        .dont-why {
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .dark-section .dont-why { color: var(--text-muted-light); }
+        .light-section .dont-why { color: var(--text-secondary); }
+        @media (max-width: 768px) {
+            .dont-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ============================
+           QUALIFYING QUESTIONS
+           ============================ */
+        .question-list {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .question-item {
+            display: grid;
+            grid-template-columns: 2rem 1fr;
+            gap: 0.75rem;
+            align-items: baseline;
+            padding: 1.25rem 1.5rem;
+            background: var(--dark-card);
+            border: 1px solid var(--dark-border);
+            border-radius: 10px;
+        }
+        .question-icon {
+            font-family: var(--serif);
+            font-size: 1.25rem;
+            color: var(--brand);
+            opacity: 0.6;
+        }
+        .question-text {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        .question-text .intent {
+            display: block;
+            font-size: 0.82rem;
+            color: var(--text-muted-light);
+            margin-top: 0.3rem;
+            font-style: italic;
+        }
+
+        /* ============================
+           SHARE VISUALS
+           ============================ */
+        .visual-card {
+            background: var(--white);
+            border-radius: 14px;
+            padding: 2.5rem 2rem;
+            margin-top: 1.5rem;
+            position: relative;
+            border: 1px solid var(--border-light);
+        }
+        .visual-title {
+            font-family: var(--sans);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .download-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.85rem;
+            background: var(--light-card);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-family: var(--sans);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .download-btn:hover {
+            background: var(--brand);
+            color: var(--white);
+            border-color: var(--brand);
+        }
+        .download-btn svg {
+            width: 13px;
+            height: 13px;
+        }
+        .download-btn:hover svg path { stroke: var(--white); }
+
+        /* Flow diagram visual */
+        .v-flow-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .v-flow-row {
+            display: grid;
+            grid-template-columns: 140px 24px 1fr 24px 1fr 24px 120px;
+            align-items: center;
+            gap: 0;
+        }
+        .v-flow-node {
+            padding: 0.7rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+        }
+        .v-flow-platform {
+            background: #F0EDE8;
+            border: 1px solid #DDD9D2;
+            color: var(--text-primary);
+        }
+        .v-flow-api {
+            background: rgba(236, 78, 54, 0.1);
+            border: 1px solid rgba(236, 78, 54, 0.25);
+            color: var(--brand);
+            font-weight: 700;
+        }
+        .v-flow-result {
+            background: rgba(236, 78, 54, 0.15);
+            border: 1px solid rgba(236, 78, 54, 0.3);
+            color: var(--brand);
+            font-weight: 700;
+        }
+        .v-flow-answer {
+            background: #F0EDE8;
+            border: 1px solid #DDD9D2;
+            color: var(--text-secondary);
+        }
+        .v-flow-arrow {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            opacity: 0.4;
+        }
+        .v-flow-callout {
+            margin-top: 1.25rem;
+            text-align: center;
+            font-family: var(--serif);
+            font-size: 1.05rem;
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+        .v-flow-callout strong { color: var(--text-primary); font-style: normal; }
+        @media (max-width: 768px) {
+            .v-flow-row {
+                grid-template-columns: 1fr;
+                gap: 0.25rem;
+                padding: 0.75rem;
+                background: #F0EDE8;
+                border-radius: 10px;
+                border: 1px solid #DDD9D2;
+            }
+            .v-flow-node { border: none; background: none; padding: 0.35rem; }
+            .v-flow-platform { background: white; border: 1px solid #DDD9D2; border-radius: 6px; }
+            .v-flow-arrow { transform: rotate(90deg); font-size: 0.75rem; }
+        }
+
+        /* Scale bars visual */
+        .v-scale-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 0 1rem;
+        }
+        .v-scale-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .v-scale-label {
+            width: 90px;
+            flex-shrink: 0;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            text-align: right;
+        }
+        .v-scale-track {
+            flex: 1;
+            height: 44px;
+            background: #F0EDE8;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        .v-scale-fill {
+            height: 100%;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding-left: 1rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--white);
+        }
+        .v-scale-fill.google {
+            width: 100%;
+            background: linear-gradient(90deg, var(--brand), #E8714A);
+        }
+        .v-scale-fill.chatgpt {
+            width: 2.5%;
+            min-width: 90px;
+            background: var(--dark-border);
+            color: var(--text-primary);
+            padding-left: 0;
+            justify-content: center;
+        }
+        .v-scale-note {
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+        .v-scale-note strong { color: var(--text-primary); }
+
+        /* Overlap bar visual */
+        .v-overlap-container { padding: 0 1rem; }
+        .v-overlap-bar {
+            display: flex;
+            height: 56px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #DDD9D2;
+        }
+        .v-overlap-seo {
+            flex: 4;
+            background: linear-gradient(90deg, var(--brand), #E8714A);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .v-overlap-new {
+            flex: 1;
+            background: #F0EDE8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .v-overlap-legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+        .v-overlap-legend .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 0.4rem;
+            vertical-align: middle;
+        }
+        .v-overlap-legend .dot.seo { background: var(--brand); }
+        .v-overlap-legend .dot.new { background: #F0EDE8; border: 1px solid #DDD9D2; }
+        .v-overlap-callout {
+            text-align: center;
+            font-family: var(--serif);
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-top: 1.25rem;
+        }
+        .v-overlap-callout em { color: var(--brand); }
+
+        /* ============================
+           FOOTER
+           ============================ */
+        .footer {
+            padding: 3rem 0;
+            text-align: center;
+            background: var(--dark);
+            color: var(--text-muted-light);
+            font-size: 0.8rem;
+        }
+        .footer a { color: var(--brand); text-decoration: none; }
+
+        /* ============================
+           ANIMATIONS
+           ============================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        @media print {
+            .nav, .jump-nav { display: none; }
+            .hero { padding-top: 2rem; }
+            .reveal { opacity: 1; transform: none; }
+            .download-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="nav">
+        <a href="#" class="nav-logo">SIXTH CITY MARKETING</a>
+        <div class="nav-tag">Internal &mdash; Sales</div>
+    </nav>
+
+    <div class="jump-nav">
+        <div class="container">
+            <a href="#pitch" class="jump-link">Your Pitch</a>
+            <a href="#stats" class="jump-link">Stats to Know</a>
+            <a href="#objections" class="jump-link">Objection Handling</a>
+            <a href="#questions" class="jump-link">Questions to Ask</a>
+            <a href="#donts" class="jump-link">What We Don't Do</a>
+            <a href="#visuals" class="jump-link">Visuals to Share</a>
+        </div>
+    </div>
+
+    <!-- ======================== HERO ======================== -->
+    <header class="hero">
+        <div class="container">
+            <div class="hero-label">Sales Battlecard</div>
+            <h1 class="hero-title">AI Search &amp; <em>How We Talk About It</em></h1>
+            <p class="hero-sub">Prospects are hearing about "GEO," "AEO," and "AI search optimization" from competitors. Here's how to get ahead of it, handle it when it comes up, and position our approach as the informed one.</p>
+        </div>
+    </header>
+
+    <!-- ======================== YOUR PITCH ======================== -->
+    <section class="bc-section light-section" id="pitch">
+        <div class="container">
+            <div class="bc-label reveal">Lead with this</div>
+            <h2 class="bc-heading reveal">The Proactive Pitch</h2>
+            <p class="bc-intro reveal">Don't wait for them to ask about AI search. Bring it up first&mdash;it positions us as the team that's already thinking about it.</p>
+
+            <div class="pitch-block reveal">
+                <div class="pitch-label">When to use</div>
+                <p class="pitch-context">During your pitch, after you've covered what we do for SEO. Natural transition: <strong>"There's one more thing I want to address because it's coming up a lot right now..."</strong></p>
+                <div class="pitch-divider"></div>
+                <div class="pitch-label">The pitch</div>
+                <p class="pitch-text">"You've probably been hearing about AI search&mdash;tools like ChatGPT and Perplexity generating answers instead of showing links. Some agencies are selling this as a whole new service called 'GEO' or 'AI optimization.'</p>
+                <p class="pitch-text" style="margin-top: 0.75rem;">Here's what the data actually shows: <strong>AI tools don't have their own database of websites. They search Google and Bing</strong>&mdash;the same search engines we're already optimizing for. When researchers looked at where AI answers come from, 52% of citations come from Google's top-10 results. So if you're ranking in Google, you're already in the results that AI pulls from.</p>
+                <p class="pitch-text" style="margin-top: 0.75rem;">We don't sell AI search as a separate add-on because <strong>it's built into what we already do</strong>. That said, we are monitoring how AI platforms talk about our clients' brands, and we've added reporting for AI referral traffic. It's an evolution of how we measure, not a new playbook."</p>
+            </div>
+
+            <div class="pitch-block reveal" style="margin-top: 1rem;">
+                <div class="pitch-label">The 15-second version</div>
+                <p class="pitch-text">"AI search tools search Google and Bing for their answers. If you rank there, you show up in AI. That's what our SEO does. Other agencies are repackaging this as a new service&mdash;we think that's misleading."</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== STATS ======================== -->
+    <section class="bc-section dark-section" id="stats">
+        <div class="container">
+            <div class="bc-label reveal">Memorize these</div>
+            <h2 class="bc-heading reveal">Three Stats That Close the Argument</h2>
+            <p class="bc-intro reveal">You don't need all of them. Pick the one that fits the conversation.</p>
+
+            <div class="stat-strip reveal">
+                <div class="stat-card">
+                    <div class="stat-big">52%</div>
+                    <div class="stat-line">of AI Overview citations come from Google's top-10 organic results</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-big">62%</div>
+                    <div class="stat-line">of brands on Google's first page appear in ChatGPT's answers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-big">80%+</div>
+                    <div class="stat-line">of AI-driven traffic goes to pages updated within 2 years</div>
+                </div>
+            </div>
+
+            <div class="pitch-block reveal" style="margin-top: 1.5rem;">
+                <div class="pitch-label">How to use in conversation</div>
+                <p class="pitch-text">"Research from Originality.ai found that <strong>52% of AI Overview citations come from pages already ranking in Google's top 10</strong>. So the question isn't 'how do we optimize for AI?'&mdash;it's 'how do we rank in the places AI already pulls from?' That's SEO."</p>
+            </div>
+
+            <div class="pitch-block reveal" style="margin-top: 1rem; border-left: 3px solid rgba(236, 78, 54, 0.3);">
+                <div class="pitch-label">If they ask: "What about the other 48%?"</div>
+                <p class="pitch-text">"The other 48% still comes from Google's index&mdash;it's pages ranking further down, positions 11 and beyond. It's not coming from some AI-specific source that a different strategy would unlock. <strong>100% of AI Overview citations come from Google's indexed pages.</strong> The 52% stat just shows that top-10 rankings carry the most weight. The closer we get you to page one, the better your chances."</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== OBJECTION HANDLING ======================== -->
+    <section class="bc-section light-section" id="objections">
+        <div class="container">
+            <div class="bc-label reveal">When they push back</div>
+            <h2 class="bc-heading reveal">Objection Handling</h2>
+
+            <div class="script-card reveal">
+                <div class="script-they">
+                    <div class="script-tag">They say</div>
+                    <p class="script-they-text">"Another agency told us we need GEO / AI search optimization as a separate service."</p>
+                </div>
+                <div class="script-you">
+                    <div class="script-tag">You say</div>
+                    <p class="script-you-text">"I'd actually love for you to ask them <span class="key-phrase">what specifically they'd do differently</span>. Because when industry researchers broke down what AI search optimization actually involves, about 80% of the recommendations&mdash;content structure, page headings, content quality, site performance&mdash;are standard SEO. The other 20% is things like monitoring how AI platforms talk about your brand, which we already do. Lily Ray, one of the most respected SEO researchers in the industry, called it out directly: a lot of agencies are <strong>repackaging SEO under a new name</strong> to sell it as something new."</p>
+                </div>
+            </div>
+
+            <div class="script-card reveal">
+                <div class="script-they">
+                    <div class="script-tag">They say</div>
+                    <p class="script-they-text">"We need to show up in ChatGPT. How do you do that?"</p>
+                </div>
+                <div class="script-you">
+                    <div class="script-tag">You say</div>
+                    <p class="script-you-text">"ChatGPT uses <span class="key-phrase">Microsoft's Bing search engine</span> to find current information. So when ChatGPT generates an answer, it's pulling from Bing's search results&mdash;the same results that SEO builds visibility in. Research shows that <strong>62% of brands on Google's first page also appear in ChatGPT's answers</strong>. So the most direct path to showing up in ChatGPT is ranking in search engines. That's what our SEO does."</p>
+                </div>
+            </div>
+
+            <div class="script-card reveal">
+                <div class="script-they">
+                    <div class="script-tag">They say</div>
+                    <p class="script-they-text">"Is AI search going to replace Google?"</p>
+                </div>
+                <div class="script-you">
+                    <div class="script-tag">You say</div>
+                    <p class="script-you-text">"Not anytime soon. Google processes <span class="key-phrase">roughly 14 billion searches a day</span>. ChatGPT handles about 37 million&mdash;that's less than 1% of Google's volume. And 95% of ChatGPT users still use Google. AI search is growing, but it's additive. It's <strong>a new channel, not a replacement</strong>. And because it pulls from search engines, SEO feeds both."</p>
+                </div>
+            </div>
+
+            <div class="script-card reveal">
+                <div class="script-they">
+                    <div class="script-tag">They say</div>
+                    <p class="script-they-text">"Can you track our AI search rankings?"</p>
+                </div>
+                <div class="script-you">
+                    <div class="script-tag">You say</div>
+                    <p class="script-you-text">"This is actually where a lot of agencies oversell. <span class="key-phrase">AI answers aren't consistent</span>&mdash;research tested thousands of AI queries and found that AI platforms return different results more than 99% of the time for the same question. So any agency promising you a stable 'AI ranking' isn't being straight with you. What we <strong>do</strong> track: impressions growth, branded search volume, direct traffic, and AI referral traffic. These are reliable indicators that your visibility is growing across all channels, including AI."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== PROACTIVE QUESTIONS ======================== -->
+    <section class="bc-section dark-section" id="questions">
+        <div class="container">
+            <div class="bc-label reveal">Go on offense</div>
+            <h2 class="bc-heading reveal">Questions to Ask Prospects</h2>
+            <p class="bc-intro reveal">If a prospect brings up AI search or mentions another agency, these questions position you as the knowledgeable one.</p>
+
+            <div class="question-list">
+                <div class="question-item reveal">
+                    <div class="question-icon">?</div>
+                    <div class="question-text">"When that agency pitched you on AI search optimization, did they explain what specifically they'd do that's different from SEO?"
+                        <span class="intent">Most can't answer this. It exposes the repackaging.</span>
+                    </div>
+                </div>
+                <div class="question-item reveal">
+                    <div class="question-icon">?</div>
+                    <div class="question-text">"Did they mention what percentage of your traffic currently comes from AI platforms vs. Google?"
+                        <span class="intent">It's almost always under 5%. Puts the scale in perspective.</span>
+                    </div>
+                </div>
+                <div class="question-item reveal">
+                    <div class="question-icon">?</div>
+                    <div class="question-text">"Did they show you how they'd measure success? What metrics would they report on?"
+                        <span class="intent">If they promise "AI rankings," you can explain why that's unreliable (different results 99% of the time).</span>
+                    </div>
+                </div>
+                <div class="question-item reveal">
+                    <div class="question-icon">?</div>
+                    <div class="question-text">"Are they proposing this as an add-on cost, or is it included in their SEO work?"
+                        <span class="intent">If it's an add-on, that tells you everything. They're charging separately for work that should already be happening.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== WHAT WE DON'T DO ======================== -->
+    <section class="bc-section light-section" id="donts">
+        <div class="container">
+            <div class="bc-label reveal">Our honest position</div>
+            <h2 class="bc-heading reveal">What We Don't Do&mdash;and Why That's a Strength</h2>
+            <p class="bc-intro reveal">Honesty is a differentiator when competitors are overpromising.</p>
+
+            <div class="dont-grid">
+                <div class="dont-card reveal">
+                    <div class="dont-title">We don't sell "GEO" as a separate service</div>
+                    <div class="dont-why">Because ~80% of it is standard SEO. Selling it separately would be charging twice for the same work.</div>
+                </div>
+                <div class="dont-card reveal">
+                    <div class="dont-title">We don't promise AI search rankings</div>
+                    <div class="dont-why">AI answers are inconsistent&mdash;different results 99%+ of the time. We track reliable indicators like impressions, branded search, and AI referral traffic instead.</div>
+                </div>
+                <div class="dont-card reveal">
+                    <div class="dont-title">We don't chase the 1% at the expense of the 99%</div>
+                    <div class="dont-why">AI referral traffic is under 5% for most businesses. We prioritize where the volume actually is&mdash;and let AI visibility follow.</div>
+                </div>
+                <div class="dont-card reveal">
+                    <div class="dont-title">We don't ignore AI search either</div>
+                    <div class="dont-why">We monitor how AI platforms talk about our clients' brands, track AI referral traffic, and organize content so AI systems can easily read and cite it. It's built in, not bolted on.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================== VISUALS TO SHARE ======================== -->
+    <section class="bc-section dark-section" id="visuals">
+        <div class="container">
+            <div class="bc-label reveal">Show on calls &amp; download for follow-ups</div>
+            <h2 class="bc-heading reveal">Visuals to Share with Prospects</h2>
+            <p class="bc-intro reveal">Clean visuals you can pull up during a call or download for a follow-up email.</p>
+
+            <!-- Visual 1: How AI Search Works -->
+            <div class="visual-card reveal">
+                <button class="download-btn" onclick="downloadVisual(this, 'how-ai-search-works')">
+                    <svg viewBox="0 0 14 14" fill="none"><path d="M7 1.5v8M3.5 6.5L7 10l3.5-3.5M2 12h10" stroke="#5A6070" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Download PNG
+                </button>
+                <div class="visual-title">How AI Search Actually Works</div>
+                <div class="v-flow-grid">
+                    <div class="v-flow-row">
+                        <div class="v-flow-node v-flow-platform">ChatGPT</div>
+                        <div class="v-flow-arrow">&rarr;</div>
+                        <div class="v-flow-node v-flow-api">Bing Search</div>
+                        <div class="v-flow-arrow">&rarr;</div>
+                        <div class="v-flow-node v-flow-result">Ranked Results</div>
+                        <div class="v-flow-arrow">&rarr;</div>
+                        <div class="v-flow-node v-flow-answer">AI Answer</div>
+                    </div>
+                    <div class="v-flow-row">
+                        <div class="v-flow-node v-flow-platform">Perplexity</div>
+                        <div class="v-flow-arrow">&rarr;</div>
+                        <div class="v-flow-node v-flow-api">Google + Bing</div>
+                        <div class="v-flow-arrow">&rarr;</div>
+                        <div class="v-flow-node v-flow-result">Ranked Results</div>
+                        <div class="v-flow-arrow">&rarr;</div>
+                        <div class="v-flow-node v-flow-answer">AI Answer</div>
+                    </div>
+                    <div class="v-flow-row">
+                        <div class="v-flow-node v-flow-platform">Google AI Overviews</div>
+                        <div class="v-flow-arrow">&rarr;</div>
+                        <div class="v-flow-node v-flow-api">Google's Own Index</div>
+                        <div class="v-flow-arrow">&rarr;</div>
+                        <div class="v-flow-node v-flow-result">Ranked Results</div>
+                        <div class="v-flow-arrow">&rarr;</div>
+                        <div class="v-flow-node v-flow-answer">AI Answer</div>
+                    </div>
+                </div>
+                <div class="v-flow-callout">Every AI answer starts with a search engine query. <strong>If you rank, AI finds you.</strong></div>
+            </div>
+
+            <!-- Visual 2: Scale Comparison -->
+            <div class="visual-card reveal">
+                <button class="download-btn" onclick="downloadVisual(this, 'google-vs-chatgpt-volume')">
+                    <svg viewBox="0 0 14 14" fill="none"><path d="M7 1.5v8M3.5 6.5L7 10l3.5-3.5M2 12h10" stroke="#5A6070" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Download PNG
+                </button>
+                <div class="visual-title">Daily Search Volume: Google vs. ChatGPT</div>
+                <div class="v-scale-container">
+                    <div class="v-scale-row">
+                        <div class="v-scale-label">Google</div>
+                        <div class="v-scale-track">
+                            <div class="v-scale-fill google">~14 billion / day</div>
+                        </div>
+                    </div>
+                    <div class="v-scale-row">
+                        <div class="v-scale-label">ChatGPT</div>
+                        <div class="v-scale-track">
+                            <div class="v-scale-fill chatgpt">~37.5M</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="v-scale-note">Google processes roughly <strong>370x more queries</strong> than ChatGPT. And <strong>95% of ChatGPT users</strong> still use Google.</div>
+            </div>
+
+            <!-- Visual 3: The 80/20 Overlap -->
+            <div class="visual-card reveal">
+                <button class="download-btn" onclick="downloadVisual(this, 'ai-search-seo-overlap')">
+                    <svg viewBox="0 0 14 14" fill="none"><path d="M7 1.5v8M3.5 6.5L7 10l3.5-3.5M2 12h10" stroke="#5A6070" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Download PNG
+                </button>
+                <div class="visual-title">AI Search Optimization Recommendations, Broken Down</div>
+                <div class="v-overlap-container">
+                    <div class="v-overlap-bar">
+                        <div class="v-overlap-seo">~80% &mdash; Standard SEO</div>
+                        <div class="v-overlap-new">~20%</div>
+                    </div>
+                    <div class="v-overlap-legend">
+                        <span><span class="dot seo"></span> Standard SEO practices</span>
+                        <span><span class="dot new"></span> Evolution of measurement &amp; monitoring</span>
+                    </div>
+                </div>
+                <div class="v-overlap-callout">~80% of AI search optimization is thorough SEO.<br>The rest is natural <em>evolution</em>, not revolution.</div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Internal resource &mdash; Sixth City Marketing Sales Team</p>
+            <p style="margin-top: 0.25rem;">For the full data and sources, see the <a href="#">internal research page</a>.</p>
+        </div>
+    </footer>
+
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script>
+        // Reveal animations
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                const href = a.getAttribute('href');
+                if (href === '#') return;
+                e.preventDefault();
+                const target = document.querySelector(href);
+                if (target) {
+                    const offset = 120;
+                    const y = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                    window.scrollTo({ top: y, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Download visual as PNG
+        function downloadVisual(btn, filename) {
+            const card = btn.closest('.visual-card');
+            btn.style.display = 'none';
+            html2canvas(card, {
+                scale: 2,
+                backgroundColor: '#FFFFFF',
+                borderRadius: 14,
+                useCORS: true
+            }).then(canvas => {
+                btn.style.display = '';
+                const link = document.createElement('a');
+                link.download = filename + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(() => {
+                btn.style.display = '';
+            });
+        }
+    </script>
+</body>
+</html>
